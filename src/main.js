@@ -367,8 +367,7 @@ function rehydrateHtml(text, mapping) {
 // Minimal Markdown for model output (input is already HTML-escaped).
 function lightMarkdown(html) {
   return html
-    .split("
-")
+    .split("\n")
     .map((line) =>
       line
         .replace(/^\s*#{1,6}\s+(.*)$/, '<strong class="mdh">$1</strong>')
@@ -377,12 +376,8 @@ function lightMarkdown(html) {
         .replace(/^(\s*)[-*]\s+/, "$1• ")
         .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"),
     )
-    .join("
-")
-    .replace(/
-{3,}/g, "
-
-");
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n");
 }
 
 document.querySelectorAll(".tab").forEach((tab) =>
