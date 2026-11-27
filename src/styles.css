@@ -39,6 +39,8 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.mdh { display: inline-block; font-size: 15px; margin-top: 4px; }
 body {
   margin: 0;
   background: var(--bg);

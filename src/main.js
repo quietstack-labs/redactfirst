@@ -361,9 +361,28 @@ function rehydrateHtml(text, mapping) {
     const m = index.get(`${type.toUpperCase()}_${n}`);
     return m ? `<mark class="restored" title="${m.placeholder} restored on device">${esc(m.value)}</mark>` : whole;
   });
-  // Light Markdown: bold and checkboxes.
-  html = html.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^(\s*)[-*] \[ \]/gm, "$1☐").replace(/^(\s*)[-*] \[x\]/gim, "$1☑");
-  return html;
+  return lightMarkdown(html);
+}
+
+// Minimal Markdown for model output (input is already HTML-escaped).
+function lightMarkdown(html) {
+  return html
+    .split("
+")
+    .map((line) =>
+      line
+        .replace(/^\s*#{1,6}\s+(.*)$/, '<strong class="mdh">$1</strong>')
+        .replace(/^(\s*)[-*]\s+\[\s\]\s*/, "$1☐ ")
+        .replace(/^(\s*)[-*]\s+\[[xX]\]\s*/, "$1☑ ")
+        .replace(/^(\s*)[-*]\s+/, "$1• ")
+        .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"),
+    )
+    .join("
+")
+    .replace(/
+{3,}/g, "
+
+");
 }
 
 document.querySelectorAll(".tab").forEach((tab) =>
