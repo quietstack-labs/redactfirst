@@ -2,14 +2,14 @@
   "parameters": {
     "cloud_model": {
       "defaultValue": {
-        "value": "gemini-3.8-flash"
+        "value": "gemini-3.5-flash-lite"
       },
       "description": "Cloud Gemini model for heavy reasoning (reply, action items).",
       "valueType": "STRING"
     },
     "fallback_cloud_model": {
       "defaultValue": {
-        "value": "gemini-3.5-flash-lite"
+        "value": "gemini-3.1-flash-lite"
       },
       "description": "Cloud model used as the hybrid fallback and as retry model.",
       "valueType": "STRING"

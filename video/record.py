@@ -90,7 +90,23 @@ async def main(only=None):
         # s04: review / toggle
         rec.start("s04_review")
         await asyncio.sleep(2)
-        await js("document.querySelectorAll('#highlight .pii')[1].click()")
+        # Manual redaction of anything the model missed (e.g. the clinic name).
+        await js("""(() => {
+          const target = 'Riverside Family Clinic';
+          const hl = document.querySelector('#highlight');
+          if ([...hl.querySelectorAll('.pii')].some(e => e.textContent.includes('Riverside'))) return 'already';
+          const walker = document.createTreeWalker(hl, NodeFilter.SHOW_TEXT);
+          let n; while ((n = walker.nextNode())) { const i = n.data.indexOf(target); if (i >= 0) {
+            const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + target.length);
+            const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); return 'selected'; } }
+          return 'missing';
+        })()""")
+        await asyncio.sleep(1.5)
+        await js("document.querySelector('#manual-type').value='ORG'")
+        await asyncio.sleep(0.8)
+        await js("getSelection().toString() && document.querySelector('#btn-manual').click()")
+        await asyncio.sleep(2.2)
+        await js("document.querySelectorAll('#highlight .pii')[3].click()")
         await asyncio.sleep(2.2)
         await js("document.querySelectorAll('#highlight .pii.kept')[0]?.click()")
         await asyncio.sleep(2.5)
