@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// RedactFirst: each anonymous user can only touch their own history.
+// History documents hold ONLY redacted text (placeholders like [PERSON_1]),
+// never the original input and never the placeholder-to-value map.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/history/{entryId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+             ['task', 'redactedInput', 'redactedOutput', 'entityCounts',
+              'detector', 'cloudModel', 'inferenceSource', 'createdAt'])
+        && request.resource.data.redactedInput is string
+        && request.resource.data.redactedInput.size() <= 20000
+        && request.resource.data.redactedOutput is string
+        && request.resource.data.redactedOutput.size() <= 20000
+        && request.resource.data.task is string
+        && request.resource.data.createdAt == request.time;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

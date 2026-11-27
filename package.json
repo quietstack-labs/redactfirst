@@ -1,0 +1,20 @@
+{
+  "name": "redactfirst",
+  "version": "1.0.0",
+  "description": "Privacy-first hybrid AI: redact PII on-device with Gemini Nano, reason in the cloud with Gemini, re-hydrate locally. Built on Firebase AI Logic.",
+  "type": "module",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0"
+  }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RedactFirst</title>
+    <meta name="description" content="Privacy-first hybrid AI: redact personal data on-device with Gemini Nano, reason in the cloud with Gemini, re-hydrate locally. Built with Firebase AI Logic." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111827'/%3E%3Crect x='7' y='10' width='18' height='4' rx='2' fill='%2334d399'/%3E%3Crect x='7' y='18' width='11' height='4' rx='2' fill='%23f9fafb'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><i></i><i></i></span>
+        <div>
+          <strong>RedactFirst</strong>
+          <span class="by">by QuietStack Labs</span>
+        </div>
+      </div>
+      <div class="chips" aria-live="polite">
+        <span class="chip" id="chip-nano" title="Chrome built-in Gemini Nano (Prompt API)">Gemini Nano: checking</span>
+        <span class="chip" id="chip-appcheck" title="Firebase App Check protects the Gemini API">App Check: …</span>
+        <span class="chip" id="chip-auth" title="Firebase Anonymous Auth">Auth: …</span>
+        <span class="chip" id="chip-rc" title="Firebase Remote Config">Remote Config: …</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Redact on your device. Reason in the cloud. <span>Re-hydrate locally.</span></h1>
+      <p>
+        Paste a support ticket, clinic note, invoice or HR email. Gemini Nano finds the personal data
+        <b>inside Chrome</b>, only placeholders like <code>[PERSON_1]</code> go to cloud Gemini, and the real
+        values are put back in your browser. Built on Firebase AI Logic hybrid inference.
+      </p>
+    </section>
+
+    <div class="banner" id="nano-banner" hidden>
+      <div>
+        <strong id="nano-banner-title">Gemini Nano is not available in this browser.</strong>
+        <p id="nano-banner-body">
+          RedactFirst still works: detection falls back to the local rule engine (emails, phones, cards, IBANs, IDs,
+          addresses, labelled names) and <b>raw text still never leaves your device</b>. For full on-device name and
+          organisation detection use Chrome desktop 139+ and enable
+          <code>chrome://flags/#prompt-api-for-gemini-nano-multimodal-input</code>, then relaunch Chrome.
+        </p>
+      </div>
+      <button class="btn ghost" id="btn-download" hidden>Download Gemini Nano</button>
+    </div>
+
+    <main class="flow">
+      <section class="card" id="step-input">
+        <header class="card-h"><span class="num">1</span><h2>Paste sensitive text</h2><span class="tag local">stays on device</span></header>
+        <div class="samples" id="samples"></div>
+        <textarea id="input" spellcheck="false" placeholder="Paste a support ticket, email, invoice or medical note…"></textarea>
+        <div class="row">
+          <span class="muted" id="input-count">0 characters</span>
+          <button class="btn primary" id="btn-redact">Redact on this device</button>
+        </div>
+      </section>
+
+      <section class="card" id="step-review" hidden>
+        <header class="card-h"><span class="num">2</span><h2>Review the redaction</h2><span class="badge" id="detect-badge"></span></header>
+        <p class="muted small">Highlighted values become placeholders. Click a highlight to keep it visible, or select any text and press <b>Redact selection</b>.</p>
+        <div class="highlight" id="highlight"></div>
+        <div class="row wrap">
+          <div class="legend" id="legend"></div>
+          <div class="manual">
+            <select id="manual-type" aria-label="Type for manual redaction">
+              <option>PERSON</option><option>ORG</option><option>ADDRESS</option><option>ID</option><option>DATE</option><option>SECRET</option>
+            </select>
+            <button class="btn ghost" id="btn-manual">Redact selection</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="step-payload" hidden>
+        <header class="card-h"><span class="num">3</span><h2>What leaves your device</h2><span class="badge" id="guard-badge"></span></header>
+        <div class="split">
+          <div>
+            <div class="label">Your text (never sent)</div>
+            <pre class="box original" id="diff-original"></pre>
+          </div>
+          <div>
+            <div class="label">Payload for Gemini (exact bytes sent)</div>
+            <pre class="box payload" id="payload"></pre>
+          </div>
+        </div>
+        <div class="stats" id="payload-stats"></div>
+      </section>
+
+      <section class="card" id="step-tasks" hidden>
+        <header class="card-h"><span class="num">4</span><h2>Ask Gemini (redacted text only)</h2></header>
+        <div class="tasks" id="tasks"></div>
+        <div class="result" id="result" hidden>
+          <div class="row">
+            <div class="tabs" role="tablist">
+              <button class="tab active" data-view="local" role="tab">What you see (re-hydrated)</button>
+              <button class="tab" data-view="cloud" role="tab">What the model saw &amp; returned</button>
+            </div>
+            <span class="badge" id="task-badge"></span>
+          </div>
+          <div class="output" id="output-local"></div>
+          <pre class="output mono" id="output-cloud" hidden></pre>
+          <div class="row">
+            <span class="muted small" id="result-note"></span>
+            <button class="btn ghost small" id="btn-copy">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card side">
+        <header class="card-h"><h2>Privacy ledger</h2></header>
+        <p class="muted small">Every model call in this session and exactly where it ran.</p>
+        <ol class="ledger" id="ledger"><li class="muted">No calls yet.</li></ol>
+        <header class="card-h top"><h2>History</h2><span class="tag cloud">Firestore · redacted only</span></header>
+        <p class="muted small">Saved per anonymous user. Only placeholders are stored. The map back to real values lives in this tab's memory and is gone when you close it.</p>
+        <label class="toggle"><input type="checkbox" id="save-history" checked /> Save redacted results</label>
+        <ul class="history" id="history"><li class="muted">Nothing saved yet.</li></ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        RedactFirst · open source (Apache-2.0) · <a href="https://github.com/quietstack-labs/redactfirst" target="_blank" rel="noopener">GitHub</a>
+        · All sample data is fictional. Do not paste real patient data into any demo.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
