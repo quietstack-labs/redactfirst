@@ -116,12 +116,20 @@ export async function detectOnDevice(text, promptTemplate) {
   return { entities: parseEntityJson(result.response.text()), ms, raw: result.response.text() };
 }
 
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} did not answer within ${ms / 1000}s`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 /** Step 2: run a task on the redacted payload with the routed inference mode. */
 export async function runTask({ redacted, taskPrompt, mode, cloudModel, fallbackCloudModel, thinkingLevel }) {
   const prompt = buildTaskPrompt(taskPrompt, redacted);
   const attempt = async (modelName, thinking) => {
     const t0 = performance.now();
-    const result = await taskModel(mode, modelName, thinking).generateContent(prompt);
+    const result = await withTimeout(taskModel(mode, modelName, thinking).generateContent(prompt), 30000, modelName);
     return {
       text: result.response.text(),
       ms: Math.round(performance.now() - t0),
