@@ -1,0 +1,60 @@
+{
+  "parameters": {
+    "cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.8-flash"
+      },
+      "description": "Cloud Gemini model for heavy reasoning (reply, action items).",
+      "valueType": "STRING"
+    },
+    "fallback_cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.5-flash-lite"
+      },
+      "description": "Cloud model used as the hybrid fallback and as retry model.",
+      "valueType": "STRING"
+    },
+    "cloud_thinking_level": {
+      "defaultValue": {
+        "value": "LOW"
+      },
+      "description": "Thinking level for the cloud model: MINIMAL | LOW | MEDIUM | HIGH.",
+      "valueType": "STRING"
+    },
+    "detect_prompt": {
+      "defaultValue": {
+        "value": "You are a privacy filter that runs entirely on the user's device.\nFind every piece of personal or sensitive identifying information in the TEXT below.\nReturn each item exactly as it appears in the TEXT (verbatim, same spelling and case).\nTypes:\n- PERSON: names of real people (full names, first names, surnames)\n- ORG: names of companies, clinics, schools or other organisations tied to the people\n- ADDRESS: street addresses, cities, postal codes\n- EMAIL, PHONE\n- ID: account, customer, patient, policy, invoice, order, employee or passport numbers\n- CARD, IBAN, SSN, IP\n- DATE: dates of birth only\n- SECRET: passwords, API keys, tokens\nDo NOT list job titles, product or plan names, medical conditions, medications, amounts or ordinary dates.\nIf nothing is found return {\"entities\": []}.\n\nTEXT:\n\"\"\"\n{{text}}\n\"\"\""
+      },
+      "description": "On-device Gemini Nano PII detection prompt. {{text}} is replaced locally.",
+      "valueType": "STRING"
+    },
+    "task_prompts": {
+      "defaultValue": {
+        "value": "{\"triage\":\"Triage the message. Answer in exactly four lines:\\nCategory: <billing | technical | account | medical | legal | HR | other>\\nUrgency: <low | medium | high> - <short reason>\\nSentiment: <calm | frustrated | angry | worried>\\nNext step: <one sentence>\",\"summary\":\"Summarize the message in 3 to 5 short bullet points for a busy colleague. Keep the facts, numbers and placeholders.\",\"reply\":\"Draft a clear, empathetic reply to the sender of this message, ready to send. Address the sender by their placeholder name, confirm what will happen next and by when, and refer to accounts or invoices by their placeholders. Sign off as \\\"The Support Team\\\". No preamble.\",\"actions\":\"Extract the concrete action items as a Markdown checklist. For each item give the owner (a placeholder or a role), the deadline if one is stated, and why it matters. Then list any risks or compliance concerns in one short section.\"}"
+      },
+      "description": "JSON map task -> instruction sent with the REDACTED text.",
+      "valueType": "JSON"
+    },
+    "task_routing": {
+      "defaultValue": {
+        "value": "{\"triage\":\"prefer_on_device\",\"summary\":\"prefer_on_device\",\"reply\":\"only_in_cloud\",\"actions\":\"only_in_cloud\"}"
+      },
+      "description": "JSON map task -> inference mode (prefer_on_device | only_in_cloud | ...).",
+      "valueType": "JSON"
+    },
+    "max_input_chars": {
+      "defaultValue": {
+        "value": "8000"
+      },
+      "description": "Max characters accepted per document.",
+      "valueType": "NUMBER"
+    },
+    "history_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Allow saving redacted results to Firestore.",
+      "valueType": "BOOLEAN"
+    }
+  }
+}

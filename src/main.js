@@ -11,6 +11,7 @@ const state = {
   cfg: {
     cloudModel: RC_DEFAULTS.cloud_model,
     fallbackCloudModel: RC_DEFAULTS.fallback_cloud_model,
+    thinkingLevel: RC_DEFAULTS.cloud_thinking_level,
     detectPrompt: RC_DEFAULTS.detect_prompt,
     prompts: Object.fromEntries(Object.entries(TASKS).map(([k, v]) => [k, v.prompt])),
     routing: { ...TASK_ROUTING },
@@ -83,6 +84,7 @@ async function boot() {
       ...state.cfg,
       cloudModel: rc.cloudModel,
       fallbackCloudModel: rc.fallbackCloudModel,
+      thinkingLevel: rc.thinkingLevel,
       detectPrompt: rc.detectPrompt,
       prompts: { ...state.cfg.prompts, ...safeJson(rc.taskPrompts, {}) },
       routing: { ...state.cfg.routing, ...safeJson(rc.taskRouting, {}) },
@@ -305,6 +307,7 @@ async function runTaskUi(key, btn) {
       mode,
       cloudModel: state.cfg.cloudModel,
       fallbackCloudModel: state.cfg.fallbackCloudModel,
+      thinkingLevel: state.cfg.thinkingLevel,
     });
     const onDevice = r.inferenceSource === InferenceSource.ON_DEVICE;
     state.lastResult = { key, ...r };

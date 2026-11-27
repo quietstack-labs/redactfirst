@@ -95,6 +95,7 @@ export async function loadRemoteConfig() {
     source,
     cloudModel: getValue(rc, "cloud_model").asString() || RC_DEFAULTS.cloud_model,
     fallbackCloudModel: getValue(rc, "fallback_cloud_model").asString() || RC_DEFAULTS.fallback_cloud_model,
+    thinkingLevel: getValue(rc, "cloud_thinking_level").asString() || RC_DEFAULTS.cloud_thinking_level,
     detectPrompt: getValue(rc, "detect_prompt").asString() || RC_DEFAULTS.detect_prompt,
     taskPrompts: getValue(rc, "task_prompts").asString(),
     taskRouting: getValue(rc, "task_routing").asString(),

@@ -7,7 +7,7 @@
 //                                text: Nano when present, cloud Gemini otherwise.
 // 3. cloud      ONLY_IN_CLOUD    heavy reasoning (reply, action items) on the
 //                                REDACTED text only.
-import { getGenerativeModel, InferenceMode, InferenceSource, Schema } from "firebase/ai";
+import { getGenerativeModel, InferenceMode, InferenceSource, Schema, ThinkingLevel } from "firebase/ai";
 import { ai } from "./firebase.js";
 import { ENTITY_TYPES } from "./core/detectors.js";
 import { buildDetectPrompt, buildTaskPrompt } from "./core/config.js";
@@ -64,14 +64,16 @@ function detectorModel() {
   return cache.get("detector");
 }
 
-function taskModel(mode, cloudModel) {
-  const key = `${mode}|${cloudModel}`;
+function taskModel(mode, cloudModel, thinkingLevel) {
+  const key = `${mode}|${cloudModel}|${thinkingLevel ?? ""}`;
+  const generationConfig = { temperature: 0.4, maxOutputTokens: 2048 };
+  if (thinkingLevel && ThinkingLevel?.[thinkingLevel]) generationConfig.thinkingConfig = { thinkingLevel: ThinkingLevel[thinkingLevel] };
   if (!cache.has(key)) {
     cache.set(
       key,
       getGenerativeModel(ai, {
         mode: MODES[mode] ?? InferenceMode.ONLY_IN_CLOUD,
-        inCloudParams: { model: cloudModel, generationConfig: { temperature: 0.4, maxOutputTokens: 900 } },
+        inCloudParams: { model: cloudModel, generationConfig },
         onDeviceParams: { createOptions: { ...LANG, temperature: 0.4, topK: 3 } },
       }),
     );
@@ -112,11 +114,11 @@ export async function detectOnDevice(text, promptTemplate) {
 }
 
 /** Step 2: run a task on the redacted payload with the routed inference mode. */
-export async function runTask({ redacted, taskPrompt, mode, cloudModel, fallbackCloudModel }) {
+export async function runTask({ redacted, taskPrompt, mode, cloudModel, fallbackCloudModel, thinkingLevel }) {
   const prompt = buildTaskPrompt(taskPrompt, redacted);
-  const attempt = async (modelName) => {
+  const attempt = async (modelName, thinking) => {
     const t0 = performance.now();
-    const result = await taskModel(mode, modelName).generateContent(prompt);
+    const result = await taskModel(mode, modelName, thinking).generateContent(prompt);
     return {
       text: result.response.text(),
       ms: Math.round(performance.now() - t0),
@@ -126,7 +128,9 @@ export async function runTask({ redacted, taskPrompt, mode, cloudModel, fallback
     };
   };
   try {
-    return await attempt(mode === "prefer_on_device" ? fallbackCloudModel : cloudModel);
+    return mode === "prefer_on_device"
+      ? await attempt(fallbackCloudModel)
+      : await attempt(cloudModel, thinkingLevel);
   } catch (e) {
     // Quota or model-availability issues on the primary cloud model: retry once on the lighter model.
     if (cloudModel !== fallbackCloudModel && mode !== "prefer_on_device") {

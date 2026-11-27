@@ -14,7 +14,7 @@ Types:
 - CARD, IBAN, SSN, IP
 - DATE: dates of birth only
 - SECRET: passwords, API keys, tokens
-Do NOT list job titles, product names, medical conditions, medications, amounts or ordinary dates.
+Do NOT list job titles, product or plan names, medical conditions, medications, amounts or ordinary dates.
 If nothing is found return {"entities": []}.
 
 TEXT:
@@ -67,6 +67,7 @@ export const TASK_ROUTING = {
 export const RC_DEFAULTS = {
   cloud_model: "gemini-3.8-flash",
   fallback_cloud_model: "gemini-3.5-flash-lite",
+  cloud_thinking_level: "LOW",
   detect_prompt: DETECT_PROMPT,
   task_prompts: JSON.stringify(Object.fromEntries(Object.entries(TASKS).map(([k, v]) => [k, v.prompt]))),
   task_routing: JSON.stringify(TASK_ROUTING),
