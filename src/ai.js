@@ -75,7 +75,10 @@ function taskModel(mode, cloudModel, thinkingLevel) {
         mode: MODES[mode] ?? InferenceMode.ONLY_IN_CLOUD,
         inCloudParams: { model: cloudModel, generationConfig },
         onDeviceParams: { createOptions: { ...LANG, temperature: 0.4, topK: 3 } },
-      }),
+      },
+      // A busy cloud model should not stall the user: give up after 25 s and
+      // let runTask retry on the lighter fallback model.
+      { timeout: 25000 }),
     );
   }
   return cache.get(key);
