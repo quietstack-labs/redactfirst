@@ -37,4 +37,15 @@ Use DEVPOST.md: name, elevator pitch, story sections, built-with, links, video U
 
 ## Devpost result
 
-- Status: _(filled in after submission)_
+- 28 Nov 2026: **registered** for #BuildHybridAI on the existing Devpost account (solo).
+- **BLOCKED at "Create project"**: Devpost shows a reCAPTCHA image challenge. Per policy the bot does
+  not solve CAPTCHAs. Ego Lite task space 71 was handed off to the owner.
+
+### Human step needed (about 5 minutes)
+
+1. In Ego Lite, open the handed-off tab (https://devpost.com/submit-to/31808-buildhybridai-2026/manage/submissions)
+   and solve the reCAPTCHA, then click **Create project**.
+2. Either fill the form yourself from DEVPOST.md, or tell the bot "Devpost captcha solved" and it will
+   fill every field, pick **Web (Chrome)**, attach `docs/screenshots/05-reply-rehydrated.jpg` as the
+   thumbnail, and submit.
+3. Confirm the project page shows **Submitted** (not Draft) before 30 Nov 14:00 PT.
